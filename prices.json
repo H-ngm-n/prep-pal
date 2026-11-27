@@ -1,6 +1,6 @@
 {
  "region": "Plymouth, MI 48170",
- "note": "Mixed. Refreshed 2026-11-20 from public pages only (no logins). last_updated shows the day each row was last checked. Aldi: 43 rows re-verified 2026-11-20 on aldi.us for ALDI Canton (42053 Ford Rd); prices unchanged vs Nov 13. Trader Joe's: 12 rows re-verified 2026-11-20 via traderjoes.com search listings for Northville #667 (prices unchanged); other rows keep prior dates. Meijer: meijer.com blocks automated access (Access Denied after the first page); 1 row (chicken breast) re-verified on its product page and 1 row (sweet potatoes) updated from the Flipp/Wishabi weekly ad for Plymouth 48170; other Meijer rows keep prior verified dates. Kroger: kroger.com blocked and no Flipp ad matched the existing Kroger rows this week, so Kroger rows keep their prior dates (unverified ones remain estimated).",
+ "note": "Mixed. Refreshed 2026-11-27 from public pages only (no logins). last_updated shows the day each row was last checked. Aldi: only 5 rows re-confirmed this week (chicken breast, chicken thighs, Greek yogurt, garlic, bananas; chicken breast also matches the Aldi flyer at $1.99/lb through Dec 1). The public aldi.us pages now default to the ALDI Westland (48186) storefront rather than Canton and show ~10% higher prices on most other items (e.g. eggs $1.85, milk $2.15, ground beef $6.29), so those prices were NOT adopted; the other Aldi rows keep their 2026-11-20 values/dates pending a Canton-specific check. Trader Joe's: 8 rows re-verified on traderjoes.com product pages (unchanged); organic baby spinach shows 'Not available' so it is unchanged; search-based rows could not be re-fetched. Meijer: meijer.com blocks automated access; chicken thighs $3.19/lb re-confirmed in the Nov 27-Dec 1 weekly ad; other Meijer rows keep prior dates. Kroger: kroger.com blocked and no matching current ad found, so Kroger rows keep prior dates (unverified ones remain estimated).",
  "prices": [
   {
    "item_id": "chicken_breast",
@@ -15,7 +15,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-20",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/19554637-fresh-family-pack-chicken-breasts-per-lb"
   },
@@ -83,7 +83,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-20",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/30538621-fresh-family-pack-boneless-skinless-chicken-thighs-1-each"
   },
@@ -117,9 +117,9 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-06",
+   "last_updated": "2026-11-27",
    "estimated": false,
-   "source_url": "https://flipp.com/en-us/item/1050528581"
+   "source_url": "https://weeklyadhunters.com/meijer-weekly-flyer-savings/"
   },
   {
    "item_id": "chicken_thigh",
@@ -593,7 +593,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-20",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/20249671-friendly-farms-nonfat-plain-greek-yogurt-32-oz"
   },
@@ -644,7 +644,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-20",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/greek-nonfat-yogurt-plain-086450"
   },
@@ -848,7 +848,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-20",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/shredded-mozzarella-cheese-081085"
   },
@@ -873,7 +873,7 @@
    "item_id": "milk",
    "store": "Kroger",
    "product": "Kroger 1% lowfat milk",
-   "package_size": "\u00bd gal",
+   "package_size": "½ gal",
    "package_grams": 1950,
    "price": 2.49,
    "unit_price": 0.038,
@@ -890,7 +890,7 @@
    "item_id": "milk",
    "store": "Meijer",
    "product": "Meijer 1% lowfat milk",
-   "package_size": "\u00bd gal",
+   "package_size": "½ gal",
    "package_grams": 1950,
    "price": 2.29,
    "unit_price": 0.036,
@@ -907,7 +907,7 @@
    "item_id": "milk",
    "store": "Trader Joe's",
    "product": "Trader Joe's 1% lowfat milk",
-   "package_size": "\u00bd gal",
+   "package_size": "½ gal",
    "package_grams": 1950,
    "price": 2.39,
    "unit_price": 0.036,
@@ -1035,7 +1035,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-20",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/black-beans-009636"
   },
@@ -1103,7 +1103,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-20",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/organic-garbanzo-beans-050261"
   },
@@ -2344,7 +2344,7 @@
    "count_per_package": 3,
    "count_noun": "head",
    "aisle": null,
-   "last_updated": "2026-11-20",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/17819978-garlic-3-ct"
   },
@@ -2412,7 +2412,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-20",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/25720157-bananas-per-lb"
   },
@@ -2463,7 +2463,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-20",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/bananas-048053"
   },
@@ -2667,7 +2667,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-10-23",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/raw-almonds-007995"
   },
@@ -2735,7 +2735,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-20",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/extra-virgin-olive-oil-liter-001465"
   },
@@ -2776,7 +2776,7 @@
   {
    "item_id": "salsa",
    "store": "Meijer",
-   "product": "Meijer Medium salsa (ad 15.5\u201323 oz)",
+   "product": "Meijer Medium salsa (ad 15.5–23 oz)",
    "package_size": "16 oz",
    "package_grams": 454,
    "price": 2.99,
@@ -2803,7 +2803,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-13",
+   "last_updated": "2026-11-27",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/organic-thick-chunky-salsa-062789"
   },
