@@ -1,6 +1,6 @@
 {
  "region": "Plymouth, MI 48170",
- "note": "Mixed. Refreshed 2026-11-27 from public pages only (no logins). last_updated shows the day each row was last checked. Aldi: only 5 rows re-confirmed this week (chicken breast, chicken thighs, Greek yogurt, garlic, bananas; chicken breast also matches the Aldi flyer at $1.99/lb through Dec 1). The public aldi.us pages now default to the ALDI Westland (48186) storefront rather than Canton and show ~10% higher prices on most other items (e.g. eggs $1.85, milk $2.15, ground beef $6.29), so those prices were NOT adopted; the other Aldi rows keep their 2026-11-20 values/dates pending a Canton-specific check. Trader Joe's: 8 rows re-verified on traderjoes.com product pages (unchanged); organic baby spinach shows 'Not available' so it is unchanged; search-based rows could not be re-fetched. Meijer: meijer.com blocks automated access; chicken thighs $3.19/lb re-confirmed in the Nov 27-Dec 1 weekly ad; other Meijer rows keep prior dates. Kroger: kroger.com blocked and no matching current ad found, so Kroger rows keep prior dates (unverified ones remain estimated).",
+ "note": "Mixed. Refreshed 2026-12-04 from public pages only (no logins). last_updated shows the day each row was last checked. Re-verified this week: Trader Joe's 8 rows on traderjoes.com product pages (all unchanged); Aldi chicken breast $1.99/lb (Dec 2-8 ad, unchanged) and chicken thighs now $2.29/lb (Dec 2-8 ad, down from $2.99; pack price = $2.29 x the existing ~2.75 lb pack estimate); Meijer chicken breast $2.59/lb (Dec 2-8 ad, unchanged); Kroger eggs now Kroger Cage-Free dozen $2.49 (Detroit-region ad through Dec 8, down from the 24-ct $5.00 row). Ad figures come from public ad aggregators (weeklyadhunters, aldiweekly, texasreceipt, lowtein Detroit), not store pages, and sale prices end Dec 8. NOT adopted: Aldi ground beef chub $2.79/lb is a 5-lb pack (row is 16 oz); the Aldi eggs $1.66 match was from an Erie PA store; Kroger Heritage Farm chicken breast $2.29/lb appears only in the Indiana version of the ad (Michigan unconfirmed); Meijer Angus ground chuck $5.49 and Happy Egg organic are different products from the rows. aldi.us pages still default to the Westland storefront (~10% higher) so other Aldi rows keep their 2026-11-20 values; kroger.com and meijer.com block bots, so all other Kroger/Meijer rows and the search-based Trader Joe's rows (traderjoes.com search pages, organic baby spinach 'Not available') keep prior dates and remain estimated where they were.",
  "prices": [
   {
    "item_id": "chicken_breast",
@@ -15,9 +15,9 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-27",
+   "last_updated": "2026-12-04",
    "estimated": false,
-   "source_url": "https://www.aldi.us/store/aldi/products/19554637-fresh-family-pack-chicken-breasts-per-lb"
+   "source_url": "https://www.texasreceipt.com/item.php?id=5552"
   },
   {
    "item_id": "chicken_breast",
@@ -49,9 +49,9 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-20",
+   "last_updated": "2026-12-04",
    "estimated": false,
-   "source_url": "https://www.meijer.com/shopping/product/meijer-100-all-natural-boneless-skinless-chicken-breasts-family-pack/24061500000"
+   "source_url": "https://weeklyadhunters.com/meijer-weekly-flyer-savings/"
   },
   {
    "item_id": "chicken_breast",
@@ -73,19 +73,19 @@
   {
    "item_id": "chicken_thigh",
    "store": "Aldi",
-   "product": "Aldi Boneless skinless chicken thighs (value pack)",
+   "product": "Aldi Fresh antibiotic-free family pack boneless skinless chicken thighs (ad through Dec 8)",
    "package_size": "about 2.75 lb",
    "package_grams": 1247,
-   "price": 8.22,
-   "unit_price": 2.99,
+   "price": 6.3,
+   "unit_price": 2.29,
    "unit": "per lb",
    "package_noun": "pack",
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-27",
+   "last_updated": "2026-12-04",
    "estimated": false,
-   "source_url": "https://www.aldi.us/store/aldi/products/30538621-fresh-family-pack-boneless-skinless-chicken-thighs-1-each"
+   "source_url": "https://aldiweekly.com/"
   },
   {
    "item_id": "chicken_thigh",
@@ -481,19 +481,19 @@
   {
    "item_id": "eggs",
    "store": "Kroger",
-   "product": "Kroger Simple Truth Cage-Free Large Grade A eggs (ad, with card)",
-   "package_size": "24 ct",
-   "package_grams": 1200,
-   "price": 5.0,
+   "product": "Kroger Cage-Free eggs, dozen (ad through Dec 8)",
+   "package_size": "12 ct",
+   "package_grams": 600,
+   "price": 2.49,
    "unit_price": 0.208,
    "unit": "per ct",
    "package_noun": "dozen",
-   "count_per_package": 24,
+   "count_per_package": 12,
    "count_noun": "egg",
    "aisle": null,
-   "last_updated": "2026-11-13",
+   "last_updated": "2026-12-04",
    "estimated": false,
-   "source_url": "https://flipp.com/en-us/item/1051565596"
+   "source_url": "https://lowtein.com/us/mi/detroit"
   },
   {
    "item_id": "eggs",
@@ -644,7 +644,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-27",
+   "last_updated": "2026-12-04",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/greek-nonfat-yogurt-plain-086450"
   },
@@ -848,7 +848,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-27",
+   "last_updated": "2026-12-04",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/shredded-mozzarella-cheese-081085"
   },
@@ -1035,7 +1035,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-27",
+   "last_updated": "2026-12-04",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/black-beans-009636"
   },
@@ -1103,7 +1103,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-27",
+   "last_updated": "2026-12-04",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/organic-garbanzo-beans-050261"
   },
@@ -2463,7 +2463,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-27",
+   "last_updated": "2026-12-04",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/bananas-048053"
   },
@@ -2667,7 +2667,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-27",
+   "last_updated": "2026-12-04",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/raw-almonds-007995"
   },
@@ -2735,7 +2735,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-27",
+   "last_updated": "2026-12-04",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/extra-virgin-olive-oil-liter-001465"
   },
@@ -2803,7 +2803,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-11-27",
+   "last_updated": "2026-12-04",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/organic-thick-chunky-salsa-062789"
   },
