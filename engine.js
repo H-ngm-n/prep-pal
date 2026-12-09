@@ -85,6 +85,7 @@ function slotsFor(prof){
 function scoreRecipe(r, prof, picked, prices, rnd){
   const likes = terms(prof.likes);
   let sc = 3*recipeMatches(r, likes).length;
+  if ((prof.favs||[]).includes(r.id)) sc += 5;
   const used = new Set(picked.flatMap(p => p.ing.map(i=>i[0])));
   sc += 1.2*r.ing.filter(([id]) => used.has(id) && id!=='olive_oil' && id!=='garlic').length;
   sc += 0.8*r.ing.filter(([id]) => (prof.pantry||{})[id] > 50).length;
@@ -98,7 +99,7 @@ function scoreRecipe(r, prof, picked, prices, rnd){
 let JITTER = 0.6, AVOID = new Set();
 function rng(seed){ let x=seed>>>0||1; return ()=>((x=(x*1664525+1013904223)>>>0)/4294967296); }
 
-const inPool = (r, prof) => allowed(r, prof) && !(r.mine && r.usePlans === false);
+const inPool = (r, prof) => allowed(r, prof) && !(r.mine && r.usePlans === false) && !(prof.excluded||[]).includes(r.id);
 function pickSelection(prof, prices, seed, locked){
   const rnd=rng(seed), slots=slotsFor(prof), pool=RECIPES.filter(r=>inPool(r,prof));
   const need={breakfast:slots.some(s=>s.type==='breakfast')?1:0, main:+prof.variety, snack:Math.min(2,slots.filter(s=>s.type==='snack').length)};

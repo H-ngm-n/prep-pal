@@ -73,7 +73,7 @@ function renderWeights(){
     // 7-entry moving average as the trend
     const tr = ys.map((_, i) => { const s = ys.slice(Math.max(0, i-6), i+1); return s.reduce((a,b)=>a+b,0)/s.length; });
     chart = `<svg viewBox="0 0 ${W0} ${H}" width="100%" role="img" aria-label="Weight trend">
-      <line x1="${pad}" x2="${W0-8}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#c66b3d" stroke-dasharray="4 4"/><text x="${W0-8}" y="${Y(goal)-4}" font-size="10" text-anchor="end" fill="#c66b3d">goal ${n1(goal)}</text>
+      <line x1="${pad}" x2="${W0-8}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#18453B" stroke-dasharray="4 4"/><text x="${W0-8}" y="${Y(goal)-4}" font-size="10" text-anchor="end" fill="#18453B">goal ${n1(goal)}</text>
       <polyline fill="none" stroke="#111111" stroke-width="2.5" points="${tr.map((y,i)=>X(xs[i])+','+Y(y)).join(' ')}"/>
       ${ys.map((y,i)=>`<circle cx="${X(xs[i])}" cy="${Y(y)}" r="3.5" fill="#111111"/>`).join('')}
       <text x="2" y="${Y(mx-1)+4}" font-size="10" fill="#8a837c">${n1(mx-1)}</text><text x="2" y="${Y(mn+1)+4}" font-size="10" fill="#8a837c">${n1(mn+1)}</text>

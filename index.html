@@ -1,13 +1,13 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Prep Pal · Budget Macro Meal Prep</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#18453B">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="style.css">
 </head><body>
 <header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="10" fill="#111"/><circle cx="16" cy="16.5" r="7.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16" cy="16.5" r="2.6" fill="#e08a55"/></svg></span><div><h1>Prep Pal</h1><small id="sub">Budget macro meal prep</small></div></div>
+  <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="10" fill="#18453B"/><circle cx="16" cy="16.5" r="7.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16" cy="16.5" r="2.6" fill="#fff"/></svg></span><div><h1>Prep Pal</h1><small id="sub">Budget macro meal prep</small></div></div>
   <button id="profileBtn" class="profile-btn" data-act="profiles" aria-label="Switch profile"><span id="profileName">Profile</span> ▾</button>
 </header>
 <nav class="tabs" id="tabs" aria-label="Main">
@@ -18,6 +18,13 @@
   <button data-tab="more"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.2 19.2c1.1-3 3.3-4.5 6.8-4.5s5.7 1.5 6.8 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="l">More</span></button>
 </nav>
 <main id="main"></main>
+<div id="sheet" class="sheet" hidden>
+  <button type="button" class="sheet-backdrop" data-act="sheetclose" aria-label="Close"></button>
+  <div class="sheet-panel" role="dialog" aria-modal="true">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
 <div id="toast" class="toast"></div>
 <script src="data.js"></script><script src="storage.js"></script><script src="providers.js"></script><script src="engine.js"></script><script src="onboarding.js"></script><script src="app.js"></script><script src="log.js"></script><script src="macros.js"></script><script src="myrecipes.js"></script>
