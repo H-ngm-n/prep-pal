@@ -11,7 +11,7 @@ function newProfile(name){
     targets: { mode: 'manual', kcal: 2400, protein: 190, carbs: 250, fat: 70 },
     mealsPerDay: 4, snacks: false, servings: 1, budget: 75, likes: '', dislikes: '', allergies: '',
     stores: ['Aldi', 'Kroger', 'Meijer'], prepStyle: 'sunday', variety: 3,
-    myRecipes: [], customIngs: {}, locks: [], history: [], mealSizes: {mode:'sizes', sizes:{}, pct:[]}, units: 'both', pantry: {}, log: [], foods: {}, recent: [], current: null, plans: [], checks: {}, ui: { hideChecked: false, groupBy: 'section' } };
+    myRecipes: [], customIngs: {}, locks: [], favs: [], excluded: [], history: [], mealSizes: {mode:'sizes', sizes:{}, pct:[]}, units: 'both', pantry: {}, log: [], foods: {}, recent: [], current: null, plans: [], checks: {}, ui: { hideChecked: false, groupBy: 'section' } };
 }
 async function save(){ await Store.saveProfile(P); }
 
@@ -106,7 +106,7 @@ async function boot(){
 async function switchProfile(id){
   P = await Store.getProfile(id); await Store.setActiveId(id);
   P.ui = P.ui || { hideChecked:false, groupBy:'section' }; P.checks = P.checks || {}; P.locations = P.locations || {};
-  P.myRecipes = P.myRecipes || []; P.customIngs = P.customIngs || {}; P.locks = P.locks || []; P.history = P.history || [];
+  P.myRecipes = P.myRecipes || []; P.customIngs = P.customIngs || {}; P.locks = P.locks || []; P.favs = P.favs || []; P.excluded = P.excluded || []; P.history = P.history || [];
   applyCustom();
   $('#profileName').textContent = P.name;
   await buildPriceRows();
@@ -150,6 +150,7 @@ async function makePlan(fixedSel, newSeed, explore){
   P.locks = (P.locks || []).filter(id => RBY[id]);
   const prev = curPlan();
   const plan = generate(P, PRICES, seed, fixedSel, { locked: P.locks, avoidKey: explore && prev ? selKey(prev.sel) : null, prevIds: [prev, ...(P.history||[]).slice(0,2).map(h=>h.plan)].filter(Boolean).flatMap(p => Object.values(p.sel).flat()), explore });
+  if (P.current && P.current.plan) plan.cooked = carryCooked(P.current.plan, plan);
   if (P.current) { P.history = [P.current, ...(P.history || [])].slice(0, 10); }
   P.current = { planId: uid(), seed, plan };
   await save(); render();
@@ -157,12 +158,72 @@ async function makePlan(fixedSel, newSeed, explore){
 function checksOf(){ const id = P.current && P.current.planId; if (!id) return {}; return P.checks[id] = P.checks[id] || {}; }
 
 // ---------- render ----------
+let LAST_NAV = '';
 function render(){
   const navTab = ['setup','macros','prep','reuse','more'].includes(TAB) ? 'more' : TAB;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === navTab));
-  const plan = curPlan();
-  if (!['setup','log','macros','more','recipes'].includes(TAB) && !plan){ main().innerHTML = `<div class="card"><h2>No plan yet</h2><p>Fill in Setup and tap <b>Generate plan</b>.</p><button class="btn" data-tab="setup">Go to Setup</button></div>`; return; }
+  const plan = reprice(curPlan());
+  const jump = navTab !== LAST_NAV; LAST_NAV = navTab;
+  if (!['setup','log','macros','more','recipes'].includes(TAB) && !plan){ main().innerHTML = `<div class="card"><h2>No plan yet</h2><p>Set your budget and macros, then tap <b>Make my week</b>.</p><button class="btn" data-tab="setup">Go to Setup</button></div>`; if (jump) popView(); return; }
   main().innerHTML = ({setup:renderSetup, week:renderWeek, shop:renderShop, prep:renderPrep, recipes:renderRecipes, reuse:renderReuse, log:renderLog, macros:renderMacros, more:renderMore})[TAB](plan);
+  if (jump) popView();
+}
+function popView(){ const el = main(); el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in'); }
+function carryCooked(prev, plan){
+  const old = (prev && prev.cooked) || {}, next = {};
+  if (!prev) return next;
+  plan.days.forEach((d, di) => d.meals.forEach((m, mi) => {
+    const was = prev.days[di] && prev.days[di].meals[mi];
+    if (was && was.recipe === m.recipe && old[di + '-' + mi]) next[di + '-' + mi] = true;
+  }));
+  return next;
+}
+function openSheet(html){
+  const s = $('#sheet'); $('#sheetBody').innerHTML = html; s.hidden = false;
+  requestAnimationFrame(() => s.classList.add('on'));
+  document.body.classList.add('sheeton');
+}
+function closeSheet(){
+  const s = $('#sheet'); if (!s || s.hidden) return;
+  s.classList.remove('on'); document.body.classList.remove('sheeton');
+  setTimeout(() => { if (!s.classList.contains('on')) s.hidden = true; }, 340);
+}
+function mealAddr(plan, di, mi){
+  const m = plan.days[di].meals[mi], type = RBY[m.recipe].type;
+  return { m, type, ix: (plan.sel[type] || []).indexOf(m.recipe), id: m.recipe };
+}
+function reprice(plan){
+  // Totals always come from the current PRICES rows (prices.json, plus any live or user prices).
+  if (!plan || !plan.lines || !PRICES.length) return plan;
+  const stores = [...(P.stores || []), 'Your price'];
+  const lines = plan.lines.map(l => {
+    const buyG = Math.max(0, (+l.need || 0) - (+l.fromPantry || 0));
+    if (buyG <= 0) return { ...l, buy: null, cost: 0, missing: false };
+    const b = bestBuy(l.id, buyG, PRICES, stores);
+    if (!b) return { ...l, buy: null, cost: 0, missing: true };
+    return { ...l, buy: b, cost: Math.round(b.cost * 100) / 100, left: b.n * b.o.package_grams - buyG, missing: false };
+  });
+  const total = Math.round(lines.reduce((a, l) => a + (+l.cost || 0), 0) * 100) / 100;
+  return { ...plan, lines, total };
+}
+function pricesAsOfText(){
+  const dates = (BASE_PRICES || []).map(r => r.last_updated).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(String(d)));
+  if (!dates.length) return '';
+  const [y, m, d] = dates.sort().pop().split('-');
+  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m - 1] + ' ' + (+d) + ', ' + y;
+}
+function pricesAsOf(){ const t = pricesAsOfText(); return t ? `<p class="asof">Prices as of ${t}</p>` : ''; }
+function priceMark(o){
+  if (!o) return '';
+  if (o.live) return '<span class="verified">Live</span>';
+  if (o.user) return '<span class="verified">Your price</span>';
+  if (o.estimated === false) return '<span class="verified">Verified</span>';
+  return '<span class="est">Estimated</span>';
+}
+function portionCost(m, plan){
+  const rate = {};
+  (plan.lines || []).forEach(l => { if (l.buy && l.buy.o && l.buy.o.package_grams) rate[l.id] = l.buy.o.price / l.buy.o.package_grams; });
+  return m.ing.reduce((a, i) => a + i.g * (rate[i.id] != null ? rate[i.id] : cheapestPerGram(i.id, PRICES, [...P.stores, 'Your price'])), 0);
 }
 
 function renderSetup(){
@@ -172,31 +233,35 @@ function renderSetup(){
     const prov = CHAIN_PROVIDER(ch), loc = P.locations[ch];
     return `<div class="prow"><span class="n">${esc(ch)}<br><small class="muted">${loc ? esc(loc.name + (loc.address ? ' · ' + loc.address : '')) + (loc.locationId ? '' : ' (your note)') : 'No store chosen'}</small></span>
       <button class="btn sm sec" data-act="chooseloc" data-v="${esc(ch)}">Choose my store</button></div>`; }).join('');
-  return `<h1 class="screen">Plan setup</h1><div class="card"><div class="note">🔒 <b>Your data stays on your device.</b> Each profile (${esc(P.name)}) is stored only in this browser. Use the profile button to switch or add people.</div>
-  <h2>Targets</h2>
+  const skipped = (P.excluded||[]).filter(id => RBY[id]).map(id => `<button class="chip" data-act="unexclude" data-id="${id}">${esc(RBY[id].name)} ✕</button>`).join('');
+  const loved = (P.favs||[]).filter(id => RBY[id]).map(id => `<button class="chip on" data-act="fav" data-id="${id}">★ ${esc(RBY[id].name)}</button>`).join('');
+  return `<h1 class="screen">Plan setup</h1><p class="lede">Set a weekly grocery budget and your macros once. One tap builds a week that fits both.</p><div class="card"><div class="note">🔒 <b>Your data stays on your device.</b> Each profile (${esc(P.name)}) is stored only in this browser. Use the profile button to switch or add people.</div>
+  <h2>Budget & targets</h2>
   <div class="chips"><button class="chip ${t.mode==='manual'?'on':''}" data-act="mode" data-v="manual">Set all macros</button><button class="chip ${t.mode==='calc'?'on':''}" data-act="mode" data-v="calc">Calories + protein</button></div>
   <div class="row"><div><label>Calories / day</label><input id="kcal" type="number" inputmode="numeric" value="${t.kcal}"></div><div><label>Protein (g)</label><input id="protein" type="number" inputmode="numeric" value="${t.protein}"></div></div>
   ${t.mode==='manual' ? `<div class="row"><div><label>Carbs (g)</label><input id="carbs" type="number" inputmode="numeric" value="${t.carbs}"></div><div><label>Fat (g)</label><input id="fat" type="number" inputmode="numeric" value="${t.fat}"></div></div>`
    : `<p class="muted">Calculated: ${calc.c} g carbs · ${calc.f} g fat (27% of calories from fat).</p>`}
-  <div class="row"><div><label>Meals per day</label><select id="mealsPerDay">${[2,3,4,5].map(n=>`<option ${P.mealsPerDay==n?'selected':''}>${n}</option>`).join('')}</select></div>
-  <div><label>Servings (people)</label><select id="servings">${[1,2].map(n=>`<option ${P.servings==n?'selected':''}>${n}</option>`).join('')}</select></div></div>
-  <label>Units</label><select id="units"><option value="both" ${(P.units||'both')==='both'?'selected':''}>Both: g and oz</option><option value="g" ${P.units==='g'?'selected':''}>Grams</option><option value="oz" ${P.units==='oz'?'selected':''}>Ounces / lb</option></select>
-  </div><div class="card"><h2>Meals, budget & units</h2>
+  <div class="row"><div><label>Weekly grocery budget ($)</label><input id="budget" type="number" inputmode="decimal" value="${P.budget}"></div>
+  <div><label>Meals per day</label><select id="mealsPerDay">${[2,3,4,5].map(n=>`<option ${P.mealsPerDay==n?'selected':''}>${n}</option>`).join('')}</select></div></div>
+  <div class="row"><div><label>Servings (people)</label><select id="servings">${[1,2].map(n=>`<option ${P.servings==n?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div><label>Units</label><select id="units"><option value="both" ${(P.units||'both')==='both'?'selected':''}>Both: g and oz</option><option value="g" ${P.units==='g'?'selected':''}>Grams</option><option value="oz" ${P.units==='oz'?'selected':''}>Ounces / lb</option></select></div></div>
+  </div><div class="card"><h2>Meal sizes</h2>
   ${mealSizesUI()}
   <label><input type="checkbox" id="snacks" ${P.snacks?'checked':''} style="width:auto;min-height:0"> Add a daily snack</label>
-  <div class="row"><div><label>Weekly budget ($)</label><input id="budget" type="number" inputmode="decimal" value="${P.budget}"></div>
-  <div><label>Distinct recipes / week</label><select id="variety">${[2,3,4].map(n=>`<option ${P.variety==n?'selected':''}>${n}</option>`).join('')}</select></div></div>
+  <label>Distinct recipes / week</label><select id="variety">${[2,3,4].map(n=>`<option ${P.variety==n?'selected':''}>${n}</option>`).join('')}</select>
   <label>Prep style</label><select id="prepStyle"><option value="sunday" ${P.prepStyle==='sunday'?'selected':''}>One big Sunday prep</option><option value="sunwed" ${P.prepStyle==='sunwed'?'selected':''}>Sunday + Wednesday</option></select>
   </div><div class="card"><h2>Food</h2>
   <label>Foods I like / want to make</label><input id="likes" value="${esc(P.likes)}" placeholder="chicken, rice, eggs">
   <label>Dislikes</label><input id="dislikes" value="${esc(P.dislikes)}" placeholder="mushrooms">
   <label>Allergies</label><input id="allergies" value="${esc(P.allergies)}" placeholder="peanuts, dairy, gluten…">
+  ${loved ? `<h3>Favorites</h3><p class="sub">These are preferred the next time you make a week.</p><div class="chips">${loved}</div>` : ''}
+  ${skipped ? `<h3>Skipped meals</h3><div class="chips">${skipped}</div>` : ''}
   </div><div class="card"><h2>Location & stores</h2>
   <label>ZIP code</label><input id="zip" inputmode="numeric" maxlength="5" value="${esc(P.zip)}">
   ${PLYMOUTH_AREA(P.zip) ? '' : `<div class="warnnote">The built-in prices are estimates for the Plymouth, MI area. They're labeled that way for your ZIP. Live prices come from the Kroger family when a price proxy is set up.</div>`}
   <label>Store chains</label><div class="chips">${chainChips}</div>
   <label>My store locations</label>${locRows || '<p class="muted">Select a chain first.</p>'}
-  <div style="margin-top:16px"><button class="btn" data-act="generate">✨ Generate plan</button></div></div>`;
+  </div><div class="makebar"><button class="btn" data-act="generate">Make my week</button></div>`;
 }
 function readSetup(){
   const v = id => $('#'+id) && $('#'+id).value;
@@ -222,6 +287,72 @@ async function chooseLocation(ch){
 }
 
 function pct(x){ const v = x*100, c = Math.abs(v) <= 5 ? 'ok' : Math.abs(v) <= 10 ? 'mid' : 'bad'; return `<span class="${c}">${v>=0?'+':''}${v.toFixed(1)}%</span>`; }
+function plateKey(r){
+  const ids = ((r && r.ing) || []).map(x => x[0]).join(' ');
+  const name = ((r && r.name) || '').toLowerCase();
+  const blob = ids + ' ' + name;
+  if (/salmon|tilapia|tuna/.test(blob)) return 'fish';
+  if (/pasta/.test(blob)) return 'pasta';
+  if ((r && r.type) === 'breakfast' || /pancake|muffin|parfait|overnight/.test(name)) return /oat|yogurt|berry/.test(blob) && !/egg/.test(blob) ? 'bowl' : 'eggs';
+  if (/oat|yogurt|berries|banana/.test(blob) && !/chicken|beef|turkey/.test(blob)) return 'bowl';
+  if (/ground_beef|ground_turkey|beef_|turkey/.test(blob)) return 'beef';
+  if (/sweet_potato|potatoes/.test(ids) && !/chicken/.test(blob)) return 'roast';
+  if (/chicken/.test(blob)) return 'chicken';
+  return 'chicken';
+}
+function plateEl(r){ return `<span class="plate plate-${plateKey(r)}" aria-hidden="true"></span>`; }
+function openMeal(di, mi){
+  const plan = reprice(curPlan()); if (!plan || !plan.days[di]) return;
+  const m = plan.days[di].meals[mi], r = RBY[m.recipe]; if (!r) return;
+  const cost = portionCost(m, plan), addr = mealAddr(plan, di, mi);
+  const fav = (P.favs || []).includes(r.id), cooked = !!(plan.cooked && plan.cooked[di + '-' + mi]);
+  const by = Object.fromEntries(plan.lines.map(l => [l.id, l]));
+  const ings = m.ing.map(i => {
+    const line = by[i.id], o = line && line.buy && line.buy.o;
+    const buy = o ? `${esc(buyHeadline(line))} · ${money(line.cost)} ${priceMark(o)}` : (line && line.fromPantry ? 'Already in your pantry' : 'Not on this list');
+    return `<li><span>${esc(ING[i.id].name.split(',')[0])}<small class="sub">${buy}</small></span><span>${friendly(i.id, i.g)}</span></li>`;
+  }).join('');
+  const foods = m.ing.filter(i => i.role !== 'x').slice(0, 5).map(i => {
+    const name = ING[i.id].name.split(',')[0];
+    return `<button class="chip" data-act="nofood" data-v="${esc(name)}">No ${esc(name.toLowerCase())}</button>`;
+  }).join('');
+  openSheet(`<div class="sheet-head"><h2 id="sheetTitle">${esc(r.name)}</h2><button class="btn sm sec" data-act="sheetclose">Close</button></div>
+    <div class="sheet-hero">${plateEl(r)}<div><div class="slot">${esc(plan.days[di].day)} · ${esc(m.slot)}</div>
+      <div class="sub">${r.prep ? 'Prep ' + r.prep + ' min · ' : ''}${r.cook ? 'Cook ' + r.cook + ' min · ' : ''}${r.fridge} days in the fridge${r.freezer ? ' · freezer ok' : ''}</div>
+      <b>About ${money(cost)}</b> <span class="sub">this portion, at current prices</span></div></div>
+    ${macroChips(m.m)}
+    ${pricesAsOf()}
+    <h3>Ingredients</h3><ul class="amts">${ings}</ul>
+    <h3>Steps</h3><ol class="steps">${(r.steps || []).map(s => `<li>${esc(s)}</li>`).join('') || '<li>No steps saved for this recipe.</li>'}</ol>
+    <div class="sheet-actions">
+      ${addr.ix >= 0 ? `<button class="btn" data-act="openswap" data-di="${di}" data-mi="${mi}">Swap this meal</button>` : ''}
+      <div class="btns">
+        <button class="btn sec" data-act="fav" data-id="${r.id}" data-di="${di}" data-mi="${mi}">${fav ? '★ Favorited' : '☆ Favorite'}</button>
+        <button class="btn sec" data-act="cooked" data-di="${di}" data-mi="${mi}">${cooked ? 'Cooked ✓' : 'Mark cooked'}</button>
+      </div>
+      <div class="btns">
+        <button class="btn sec" data-act="lock" data-id="${r.id}" data-di="${di}" data-mi="${mi}">${(P.locks || []).includes(r.id) ? 'Locked' : 'Lock in'}</button>
+        <button class="btn warn" data-act="exclude" data-id="${r.id}">Don’t make this again</button>
+      </div>
+      ${foods ? `<p class="sub">Leave a food out of future weeks</p><div class="chips">${foods}</div>` : ''}
+    </div>`);
+}
+function openSwap(di, mi){
+  const plan = curPlan(); if (!plan) return;
+  const { type, ix, id } = mealAddr(plan, di, mi);
+  if (ix < 0) return toast('This meal can’t be swapped');
+  const used = new Set(Object.values(plan.sel).flat());
+  const alts = RECIPES.filter(r => r.type === type && inPool(r, P) && !used.has(r.id));
+  const cards = alts.map(r => {
+    const macs = recipeServingMacros(r);
+    const cps = r.ing.reduce((a, [iid, g]) => a + g / r.servings * cheapestPerGram(iid, PRICES, [...P.stores, 'Your price']), 0);
+    return `<button class="swap-card" data-act="swapto" data-type="${type}" data-ix="${ix}" data-id="${r.id}"><span class="plate plate-${plateKey(r)}" aria-hidden="true"></span><span><b>${esc(r.name)}${(P.favs || []).includes(r.id) ? ' ★' : ''}</b><small>${Math.round(macs.kcal)} kcal · about ${money(cps)} / serving</small></span></button>`;
+  }).join('') || '<p class="muted">No other recipes fit your foods and stores.</p>';
+  openSheet(`<div class="sheet-head"><h2 id="sheetTitle">Swap this meal</h2><button class="btn sm sec" data-act="sheetclose">Close</button></div>
+    <p class="sub">Pick a replacement. Macros are refit and the grocery total updates from current prices.</p>
+    <button class="btn sec" data-act="slotregen" data-type="${type}" data-ix="${ix}">Shuffle</button>
+    <div class="swap-list">${cards}</div>`);
+}
 function renderWeek(plan){
   const sel = plan.sel, alts = type => RECIPES.filter(r => r.type === type && allowed(r, P)), used = Object.values(sel).flat();
   const rows = ['breakfast','main','snack'].flatMap(type => (sel[type]||[]).map((id, ix) => { const locked = (P.locks||[]).includes(id);
@@ -230,22 +361,28 @@ function renderWeek(plan){
     <button class="btn sm sec" data-act="slotregen" data-type="${type}" data-ix="${ix}" ${locked?'disabled':''}>🎲 Different one</button></div>
     <details class="swap"><summary class="btn sm sec">Pick a specific one</summary><select data-act="swap" data-type="${type}" data-ix="${ix}" aria-label="Swap ${esc(RBY[id].name)}"><option value="">Choose a replacement…</option>${alts(type).filter(r=>!used.includes(r.id) && !(r.mine && r.usePlans===false)).map(r=>`<option value="${r.id}">${esc(r.name)}${r.mine?' (Mine)':''}</option>`).join('')}</select></details></div>`; })).join('');
   const T = plan.T, over = plan.total > plan.budget;
-  const days = plan.days.map((d, di) => `<div class="card day"><h2>${d.day}</h2>${d.meals.map((m, mi) => { const r = RBY[m.recipe], g = m.ing.reduce((a,i)=>a+i.g,0);
+  const mealN = plan.days.reduce((a, d) => a + d.meals.length, 0);
+  const cookedN = plan.cooked ? Object.keys(plan.cooked).length : 0;
+  const days = plan.days.map((d, di) => `<div class="card day"><div class="dayhead"><h2>${d.day}</h2><button class="btn sm sec" data-act="dayregen" data-di="${di}">Shuffle day</button></div>${d.meals.map((m, mi) => { const r = RBY[m.recipe], g = m.ing.reduce((a,i)=>a+i.g,0);
     const mains = m.ing.filter(i => i.role !== 'x').map(i => ING[i.id].name.split(',')[0].toLowerCase()).slice(0,3).join(', ');
-    return `<div class="meal"><div class="slot">${m.slot} ${splitOf(plan) ? (()=>{const tk=T.kcal*splitOf(plan)[mi], d=m.m.kcal/tk-1; return `<span class="sub" style="display:inline;text-transform:none;letter-spacing:0;font-weight:600">· target ~${Math.round(tk)} · actual ${Math.round(m.m.kcal)} kcal ${Math.abs(d)<=0.1?'<span class="ok">✓</span>':`<span class="mid">(${d>0?'+':''}${Math.round(d*100)}%)</span>`}</span>`;})() : ''}</div>
-    <div class="ltitle">${esc(r.name)}</div>${macroChips(m.m)}<div class="sub">${esc(mains)} · ${W(g)} portion</div>
-    <details class="more"><summary>Show amounts</summary><ul class="amts">${m.ing.map(i => `<li><span>${esc(ING[i.id].name.split(',')[0])}</span><span>${W(i.g)}</span></li>`).join('')}</ul></details></div>`; }).join('')}
+    const fav = (P.favs||[]).includes(r.id), cooked = !!(plan.cooked && plan.cooked[di+'-'+mi]);
+    return `<div class="meal" data-act="meal" data-di="${di}" data-mi="${mi}" role="button" tabindex="0">${plateEl(r)}<div class="meal-copy"><div class="slot">${m.slot} ${splitOf(plan) ? (()=>{const tk=T.kcal*splitOf(plan)[mi], dd=m.m.kcal/tk-1; return `<span class="sub" style="display:inline;text-transform:none;letter-spacing:0;font-weight:600">· target ~${Math.round(tk)} · actual ${Math.round(m.m.kcal)} kcal ${Math.abs(dd)<=0.1?'<span class="ok">✓</span>':`<span class="mid">(${dd>0?'+':''}${Math.round(dd*100)}%)</span>`}</span>`;})() : ''}</div>
+    <div class="ltitle">${esc(r.name)} ${fav?'<span class="favmark">★</span>':''} ${cooked?'<span class="cookedmark">Cooked</span>':''}</div>${macroChips(m.m)}<div class="sub">${esc(mains)} · ${W(g)} · about ${money(portionCost(m, plan))}</div></div><span class="chev" aria-hidden="true">›</span></div>`; }).join('')}
     <div class="daytot"><div><b>${Math.round(d.tot.kcal)}</b>kcal ${pct(plan.acc[di].kcal)}</div><div><b>${Math.round(d.tot.p)}g</b>protein ${pct(plan.acc[di].p)}</div><div><b>${Math.round(d.tot.c)}g</b>carbs ${pct(plan.acc[di].c)}</div><div><b>${Math.round(d.tot.f)}g</b>fat ${pct(plan.acc[di].f)}</div></div></div>`).join('');
-  return `<h1 class="screen">Week plan</h1>
-   <div class="card"><div class="sum"><div><span class="sub">Daily target</span><b>${T.kcal} kcal</b></div><div><span class="sub">Weekly cost</span><b class="${over?'bad':''}">${money(plan.total)}</b><span class="sub">${over ? 'over ' + money(plan.total-plan.budget) : 'of ' + money(plan.budget) + ' ✓'}</span></div></div>
+  return `<h1 class="screen">This week</h1>
+   ${pricesAsOf()}
+   <div class="card hero-card"><div class="sum"><div><span class="sub">Daily target</span><b>${T.kcal} kcal</b></div><div><span class="sub">Weekly cost</span><b class="${over?'bad':''}">${money(plan.total)}</b><span class="sub">${over ? 'over ' + money(plan.total-plan.budget) : 'of ' + money(plan.budget) + ' ✓'}</span></div></div>
    ${macroChips({kcal:T.kcal,p:T.p,c:T.c,f:T.f})}
-   <details class="more" open><summary>This week's recipes (${used.length})</summary>${rows}</details>
-   <div class="btns"><button class="btn sec" data-act="regen">🔄 Regenerate week</button><button class="btn sec" data-act="undo" ${(P.history||[]).length?'':'disabled'}>↩️ Previous plan${(P.history||[]).length?` (${P.history.length})`:''}</button></div><div class="btns" style="margin-top:10px"><button class="btn" data-act="saveplan">💾 Save plan</button></div>
+   <p class="fitline">${cookedN} of ${mealN} meals cooked · tap a meal for the recipe, cost, and a swap</p>
+   <div class="btns"><button class="btn" data-act="regen">Make a different week</button></div></div>
+   ${days}
+   <div class="card"><details class="more"><summary>This week's recipes (${used.length})</summary>${rows}</details>
+   <div class="btns"><button class="btn sec" data-act="regen">Regenerate week</button><button class="btn sec" data-act="undo" ${(P.history||[]).length?'':'disabled'}>Previous plan${(P.history||[]).length?` (${P.history.length})`:''}</button></div><div class="btns" style="margin-top:10px"><button class="btn" data-act="saveplan">Save plan</button></div>
    <p class="sub">Portion amounts are raw/dry weights${plan.serv>1?`, per person (×${plan.serv} people)`:''}.</p></div>
-   ${days}${renderSaved()}`;
+   ${renderSaved()}`;
 }
 function renderSaved(){
-  return `<div class="card"><h2>Saved plans (${esc(P.name)})</h2>${P.plans.length ? P.plans.map(s => `<div class="prow"><span class="n">${esc(s.name)}<br><small class="muted">${money(s.plan.total)} · ${new Date(s.savedAt).toLocaleDateString()}</small></span>
+  return `<div class="card"><h2>Saved plans (${esc(P.name)})</h2>${P.plans.length ? P.plans.map(s => `<div class="prow"><span class="n">${esc(s.name)}<br><small class="muted">${money(reprice(s.plan).total)} · ${new Date(s.savedAt).toLocaleDateString()}</small></span>
     <button class="btn sm sec" data-act="loadplan" data-id="${s.id}">Open</button><button class="btn sm warn" data-act="delplan" data-id="${s.id}">✕</button></div>`).join('') : '<p class="muted">No saved plans yet. When you save a plan, leftovers that keep (pantry or freezer items) carry into next week.</p>'}
     ${Object.keys(P.pantry||{}).length ? `<p class="muted">Carried pantry: ${Object.entries(P.pantry).map(([k,g])=>esc(ING[k].name.split(',')[0])+' '+W(g)).join(', ')}</p><button class="btn sm warn" data-act="clearpantry">Clear pantry</button>` : ''}</div>`;
 }
@@ -267,10 +404,9 @@ function checkBtns(id, ck, small){
 function itemRow(l, ck){
   const o = l.buy && l.buy.o, aisle = o && o.aisle ? `${esc(o.aisle)} · ` : '';
   const head = o ? buyHeadline(l) : (l.missing ? (isCustomIng(l.id) ? 'Price unknown' : 'Not stocked at your stores') : 'Use from pantry');
-  return `<div class="item ${ck[l.id]||''}"><div class="top2"><span class="buy">${esc(head)}</span><span class="lt">${o ? money(l.cost) : '—'}</span></div>
-   <div class="nm">${esc(ING[l.id].name)}</div>
-   ${o ? `<div class="sub">${aisle}${esc(pkgDesc(o))}</div>` : ''}
-   <details class="more"><summary>Details</summary><div class="sub">${o ? `${l.buy.n} × ${money(o.price)}${o.package_noun==='lb'?'/lb':''} · ${o.live?'live price':'<span class="est">estimated</span>'}<br>` : ''}Need ${W(l.need)}${l.fromPantry ? `<br>${W(l.fromPantry)} from pantry` : ''}${l.left > 5 ? `<br>Leftover ${W(l.left)}` : ''}</div></details>
+  return `<div class="item ${ck[l.id]||''}"><div class="item-main"><div class="nm">${esc(ING[l.id].name)}</div><div class="buy">${esc(head)}</div>
+   ${o ? `<div class="sub">${aisle}${esc(pkgDesc(o))}</div>` : ''}</div><div class="lt">${o ? money(l.cost) : '—'}${o ? `<div>${priceMark(o)}</div>` : ''}</div>
+   <details class="more"><summary>Details</summary><div class="sub">${o ? `${l.buy.n} × ${money(o.price)}${o.package_noun==='lb'?'/lb':''} · ${priceMark(o)}<br>` : ''}Need ${W(l.need)}${l.fromPantry ? `<br>${W(l.fromPantry)} from pantry` : ''}${l.left > 5 ? `<br>Leftover ${W(l.left)}` : ''}</div></details>
    ${isCustomIng(l.id) ? `<button class="btn sm sec" data-act="setprice" data-id="${l.id}" style="margin-top:8px">${o ? 'Edit my price' : 'Add my price'}</button>` : ''}
    ${checkBtns(l.id, ck)}</div>`;
 }
@@ -278,7 +414,6 @@ function renderShop(plan){
   const M = shopModel(plan), hide = P.ui.hideChecked, alpha = P.ui.groupBy === 'alpha';
   const storeCards = Object.entries(M.stores).map(([st, lines]) => {
     const sub = lines.reduce((a, l) => a + l.cost, 0);
-    const meta = BASE_PRICES.find(r => r.store === (KROGER_FAMILY.includes(st) ? 'Kroger' : st));
     const live = lines.some(l => l.buy && l.buy.o.live);
     const vis = lines.filter(l => !(hide && M.ck[l.id]));
     let body = '';
@@ -290,17 +425,18 @@ function renderShop(plan){
         if (its.length) body += `<div class="sect">${sec}</div>` + its.map(l => itemRow(l, M.ck)).join(''); });
     }
     return `<div class="card store"><h2><span>${esc(st)}</span><span>${money(sub)}</span></h2>
-      ${meta || live ? `<div class="muted">Prices updated ${live ? 'live' : esc(meta.last_updated)} ${live ? '' : `<span class="est">${esc(estLabel())}</span>`}${P.locations[st] ? ' · ' + esc(P.locations[st].name) : ''}</div>` : ''}
+      ${P.locations[st] ? `<div class="muted">${esc(P.locations[st].name)}</div>` : ''}${live ? '<div class="muted">Some prices are live from the store</div>' : ''}
       ${body || '<p class="muted">All items checked ✓</p>'}</div>`;
   }).join('');
   const left = plan.lines.filter(l => l.left > 5 && l.buy);
-  return `<h1 class="screen">Shopping list</h1><div class="sticky-sum"><div><small class="muted">Left to buy</small><br><b>${money(M.toBuy)}</b></div><div style="text-align:right"><small class="muted">Remaining ${money(M.remaining)} of total ${money(plan.total)}</small><br><small class="muted">Budget ${money(plan.budget)} ${plan.total>plan.budget?'<b class="bad">over by '+money(plan.total-plan.budget)+'</b>':'<b class="ok">✓ under</b>'}</small></div></div>
-   <div class="card"><div class="sum"><div><small class="muted">Total</small><b>${money(plan.total)}</b></div><div><small class="muted">Already have (excluded)</small><b>${money(M.have)}</b></div><div><small class="muted">In cart</small><b>${money(M.cart)}</b></div><div><small class="muted">Remaining cost</small><b>${money(M.remaining)}</b></div></div>
+  const leftN = plan.lines.filter(l => M.ck[l.id] !== 'have' && M.ck[l.id] !== 'cart').length;
+  return `<h1 class="screen">Grocery</h1>${pricesAsOf()}<div class="sticky-sum"><div class="price-hero"><span class="kicker">Left to buy</span><b class="hero-num">${money(M.toBuy)}</b></div><div class="price-side"><span class="kicker">Week total</span><b class="hero-num">${money(plan.total)}</b><span class="price-sub">In cart ${money(M.cart)}</span></div><span class="price-sub price-line">${leftN} item${leftN===1?'':'s'} still to get · ${plan.total>plan.budget?'<b class="bad">over by '+money(plan.total-plan.budget)+'</b>':'<b class="ok">under '+money(plan.budget)+'</b>'}</span></div>
+   <div class="card"><div class="sum"><div><small class="muted">Total</small><b>${money(plan.total)}</b></div><div><small class="muted">Already have</small><b>${money(M.have)}</b></div><div><small class="muted">In cart</small><b>${money(M.cart)}</b></div><div><small class="muted">Remaining</small><b>${money(M.remaining)}</b></div></div>
    <div class="bar"><i style="width:${Math.min(100, plan.total/plan.budget*100)}%;background:${plan.total>plan.budget?'var(--r)':'var(--g)'}"></i></div>
-   <div class="btns" style="margin-top:10px"><button class="btn sm ${hide?'':'sec'}" data-act="hidechecked">${hide?'Show':'Hide'} checked</button>
+   <div class="btns shop-tools"><button class="btn sm ${hide?'':'sec'}" data-act="hidechecked">${hide?'Show':'Hide'} checked</button>
    <div class="toggle"><button class="btn sm ${alpha?'sec':''}" data-act="group" data-v="section">By section</button><button class="btn sm ${alpha?'':'sec'}" data-act="group" data-v="alpha">A–Z</button></div>
    <button class="btn sm warn" data-act="resetlist">Reset list</button></div>
-   <p class="muted">Cheapest store per item among your stores, buying whole packages. Aisle numbers show only when a live store API provides them. Otherwise items are grouped by section in a typical walk order.</p></div>
+   <details class="more"><summary>How this list is priced</summary><p class="muted">Every price is calculated from the current prices.json: the cheapest whole package at your stores. Verified items were checked by hand. Estimated items are still estimates. Aisle numbers show only when a live store API provides them.</p></details></div>
    ${storeCards}
    <div class="card"><h2>Leftovers after this week</h2>${left.length ? `<table class="tbl">${left.map(l => `<tr><td>${esc(ING[l.id].name)}</td><td>${W(l.left)}</td><td class="muted">${ING[l.id].shelf>=14||ING[l.id].freeze?'carries forward':'use soon'}</td></tr>`).join('')}</table>` : '<p class="muted">None</p>'}</div>`;
 }
@@ -337,7 +473,7 @@ function recipeCard(r, inPlan, plan){
 }
 function renderRecipes(plan){
   const ids = new Set(plan ? Object.values(plan.sel).flat() : []), mine = RECIPES.filter(r => r.mine);
-  return `<h1 class="screen">Recipes</h1>
+  return `<h1 class="screen">Recipes</h1>${pricesAsOf()}
    <div class="card"><h2>My recipes (${mine.length})</h2><button class="btn" data-act="rnew">➕ New recipe</button>${mine.map(r=>recipeCard(r, ids.has(r.id), plan)).join('') || '<p class="sub" style="margin-top:12px">Add your own recipes. They can go into your plans and your log.</p>'}</div>
    ${plan ? `<div class="card"><h2>This week's recipes</h2><p class="muted">Check items off here or in Shop. Both stay in sync.</p>${RECIPES.filter(r=>ids.has(r.id) && !r.mine).map(r=>recipeCard(r,true,plan)).join('')}</div>` : ''}
    <div class="card"><h2>Recipe library (${RECIPES.filter(r=>!r.mine).length})</h2>${RECIPES.filter(r=>!ids.has(r.id) && !r.mine).map(r=>recipeCard(r,false,plan)).join('')}</div>`;
@@ -388,7 +524,7 @@ function presetSizes(){ const o={}; slotsFor(P).forEach(s=>o[s.key]= s.key==='br
 // ---------- events ----------
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-tab],[data-act]'); if (!t || t.tagName === 'SELECT') return;
-  if (t.dataset.tab){ if (TAB === 'setup' && $('#kcal')) readSetup(); TAB = t.dataset.tab; render(); scrollTo(0,0); return; }
+  if (t.dataset.tab){ closeSheet(); if (TAB === 'setup' && $('#kcal')) readSetup(); TAB = t.dataset.tab; render(); scrollTo(0,0); return; }
   const a = t.dataset.act, id = t.dataset.id, v = t.dataset.v;
   if (a === 'profiles') return profilesDialog();
   if (a === 'close') return $('#dlg').close();
@@ -411,8 +547,37 @@ document.addEventListener('click', async e => {
   if (a === 'setlocnote'){ const n = $('#locNote').value.trim(); if (n) P.locations[t.dataset.ch] = {name:n, locationId:null}; else delete P.locations[t.dataset.ch]; await save(); $('#dlg').close(); return render(); }
   if (a === 'generate'){ readSetup(); await save(); $('#sub').textContent = 'Budget macro meal prep · ZIP ' + P.zip; await buildPriceRows(); await makePlan(null, (P.current&&P.current.seed)||1); TAB = 'week'; render(); scrollTo(0,0); return toast('Plan ready'); }
   if (a === 'regen'){ await makePlan(null, Math.floor(Math.random()*1e9)+2, true); return toast('New plan'); }
-  if (a === 'lock'){ P.locks = (P.locks||[]).includes(id) ? P.locks.filter(x=>x!==id) : [...(P.locks||[]), id]; await save(); const y=scrollY; render(); scrollTo(0,y); return; }
-  if (a === 'slotregen'){ const plan = curPlan(), sel = JSON.parse(JSON.stringify(plan.sel)), type = t.dataset.type, ix = +t.dataset.ix, cur = sel[type][ix];
+  if (a === 'lock'){ P.locks = (P.locks||[]).includes(id) ? P.locks.filter(x=>x!==id) : [...(P.locks||[]), id]; await save(); const y=scrollY; render(); scrollTo(0,y); if (t.dataset.di != null && $('#sheet').classList.contains('on')) openMeal(+t.dataset.di, +t.dataset.mi); return; }
+  if (a === 'sheetclose') return closeSheet();
+  if (a === 'meal') return openMeal(+t.dataset.di, +t.dataset.mi);
+  if (a === 'openswap') return openSwap(+t.dataset.di, +t.dataset.mi);
+  if (a === 'swapto'){ const sel = JSON.parse(JSON.stringify(curPlan().sel)); sel[t.dataset.type][+t.dataset.ix] = id; closeSheet(); await makePlan(sel); return toast('Swapped to ' + RBY[id].name); }
+  if (a === 'dayregen'){ const di = +t.dataset.di, plan = curPlan(); let sel = JSON.parse(JSON.stringify(plan.sel)); const seen = new Set();
+    for (const m of plan.days[di].meals){ const rid = m.recipe; if (seen.has(rid) || (P.locks||[]).includes(rid)) continue; seen.add(rid);
+      const r = RBY[rid], ix = sel[r.type].indexOf(rid); if (ix < 0) continue;
+      const opts = RECIPES.filter(x => x.type === r.type && inPool(x, P) && !Object.values(sel).flat().includes(x.id)).sort(() => Math.random() - 0.5);
+      let chosen = null;
+      for (const alt of opts){ const s2 = JSON.parse(JSON.stringify(sel)); s2[r.type][ix] = alt.id; const p2 = buildPlan(P, PRICES, s2);
+        if (p2.total <= +P.budget){ chosen = p2; break; } if (!chosen || p2.total < chosen.total) chosen = p2; }
+      if (chosen) sel = chosen.sel; }
+    await makePlan(sel); return toast('New meals for ' + plan.days[di].day); }
+  if (a === 'fav'){ P.favs = P.favs || []; P.favs = P.favs.includes(id) ? P.favs.filter(x => x !== id) : [...P.favs, id]; await save();
+    const y = scrollY; render(); scrollTo(0, y); if (t.dataset.di != null && $('#sheet').classList.contains('on')) openMeal(+t.dataset.di, +t.dataset.mi);
+    return toast(P.favs.includes(id) ? 'Favorited. The next week prefers it.' : 'Removed from favorites'); }
+  if (a === 'unexclude'){ P.excluded = (P.excluded||[]).filter(x => x !== id); await save(); return render(); }
+  if (a === 'exclude'){ P.excluded = [...new Set([...(P.excluded||[]), id])]; P.locks = (P.locks||[]).filter(x => x !== id);
+    const plan = curPlan(); let sel = plan ? JSON.parse(JSON.stringify(plan.sel)) : null;
+    if (sel) for (const type of Object.keys(sel)) sel[type] = sel[type].map(rid => { if (rid !== id) return rid;
+      const used = new Set(Object.values(sel).flat()); const alt = RECIPES.filter(r => r.type === type && inPool(r, P) && !used.has(r.id));
+      return alt.length ? alt[Math.floor(Math.random()*alt.length)].id : rid; });
+    await save(); closeSheet(); if (sel) await makePlan(sel); return toast('Won’t plan that meal again'); }
+  if (a === 'nofood'){ const word = v, have = terms(P.dislikes||'');
+    if (!have.some(x => word.toLowerCase().includes(x) || x.includes(word.toLowerCase()))) P.dislikes = (P.dislikes ? P.dislikes + ', ' : '') + word;
+    await save(); closeSheet(); await makePlan(null, Math.floor(Math.random()*1e9)+2, true); return toast('Leaving out ' + word); }
+  if (a === 'cooked'){ const plan = curPlan(); plan.cooked = plan.cooked || {}; const k = t.dataset.di + '-' + t.dataset.mi;
+    if (plan.cooked[k]) delete plan.cooked[k]; else plan.cooked[k] = true; await save();
+    const y = scrollY; render(); scrollTo(0, y); if ($('#sheet').classList.contains('on')) openMeal(+t.dataset.di, +t.dataset.mi); return; }
+  if (a === 'slotregen'){ closeSheet(); const plan = curPlan(), sel = JSON.parse(JSON.stringify(plan.sel)), type = t.dataset.type, ix = +t.dataset.ix, cur = sel[type][ix];
     const recent = new Set([cur, ...(P.history||[]).slice(0,3).map(h => h.plan.sel[type] && h.plan.sel[type][ix])]);
     let opts = RECIPES.filter(r => r.type === type && inPool(r, P) && !Object.values(sel).flat().includes(r.id));
     if (!opts.length) return toast('No other recipes fit');
@@ -431,6 +596,10 @@ document.addEventListener('click', async e => {
   if (a === 'hidechecked'){ P.ui.hideChecked = !P.ui.hideChecked; await save(); return render(); }
   if (a === 'group'){ P.ui.groupBy = v; await save(); return render(); }
   if (a === 'resetlist'){ if (!confirm('Clear all checkmarks for this plan?')) return; P.checks[P.current.planId] = {}; await save(); return render(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSheet();
+  if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('meal')) e.target.click();
 });
 document.addEventListener('change', async e => {
   const t = e.target;

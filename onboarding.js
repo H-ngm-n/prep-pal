@@ -28,7 +28,7 @@ function renderWiz(){
   const dots = steps.map((s,i) => `<span class="${i<pos?'done':i===pos?'cur':''}"></span>`).join('');
   const b = d.body, ft = Math.floor(b.heightCm/2.54/12), inch = Math.round(b.heightCm/2.54 - ft*12);
   let body = '';
-  if (st === 'welcome') body = `<div class="wz-hero">🥗</div><h1>Welcome to Prep Pal</h1><p class="wz-lead">Budget meal prep that hits your calories and macros, with a shopping list, prep steps and a food log.</p>
+  if (st === 'welcome') body = `<div class="wz-hero"><span class="plate plate-chicken" aria-hidden="true"></span></div><h1>Welcome to Prep Pal</h1><p class="wz-lead">Budget meal prep that hits your calories and macros, with a shopping list, prep steps and a food log.</p>
      <div class="note">🔒 Your info stays private on this phone.</div>`;
   if (st === 'name') body = `<h1>${WZ.mode==='rerun'?'Your profile':'Create your profile'}</h1><p class="wz-lead">Each person gets their own private profile on this device.</p>
      <label for="wzName">Your name</label><input id="wzName" value="${esc(d.name)}" placeholder="e.g. Roman" autocomplete="given-name"><div class="sub" id="wzErr" style="color:var(--r)"></div>`;
