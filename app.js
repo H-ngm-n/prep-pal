@@ -222,6 +222,20 @@ async function chooseLocation(ch){
 }
 
 function pct(x){ const v = x*100, c = Math.abs(v) <= 5 ? 'ok' : Math.abs(v) <= 10 ? 'mid' : 'bad'; return `<span class="${c}">${v>=0?'+':''}${v.toFixed(1)}%</span>`; }
+function plateKey(r){
+  const ids = ((r && r.ing) || []).map(x => x[0]).join(' ');
+  const name = ((r && r.name) || '').toLowerCase();
+  const blob = ids + ' ' + name;
+  if (/salmon|tilapia|tuna/.test(blob)) return 'fish';
+  if (/pasta/.test(blob)) return 'pasta';
+  if ((r && r.type) === 'breakfast' || /pancake|muffin|parfait|overnight/.test(name)) return /oat|yogurt|berry/.test(blob) && !/egg/.test(blob) ? 'bowl' : 'eggs';
+  if (/oat|yogurt|berries|banana/.test(blob) && !/chicken|beef|turkey/.test(blob)) return 'bowl';
+  if (/ground_beef|ground_turkey|beef_|turkey/.test(blob)) return 'beef';
+  if (/sweet_potato|potatoes/.test(ids) && !/chicken/.test(blob)) return 'roast';
+  if (/chicken/.test(blob)) return 'chicken';
+  return 'chicken';
+}
+function plateEl(r){ return `<span class="plate plate-${plateKey(r)}" aria-hidden="true"></span>`; }
 function renderWeek(plan){
   const sel = plan.sel, alts = type => RECIPES.filter(r => r.type === type && allowed(r, P)), used = Object.values(sel).flat();
   const rows = ['breakfast','main','snack'].flatMap(type => (sel[type]||[]).map((id, ix) => { const locked = (P.locks||[]).includes(id);
@@ -232,17 +246,18 @@ function renderWeek(plan){
   const T = plan.T, over = plan.total > plan.budget;
   const days = plan.days.map((d, di) => `<div class="card day"><h2>${d.day}</h2>${d.meals.map((m, mi) => { const r = RBY[m.recipe], g = m.ing.reduce((a,i)=>a+i.g,0);
     const mains = m.ing.filter(i => i.role !== 'x').map(i => ING[i.id].name.split(',')[0].toLowerCase()).slice(0,3).join(', ');
-    return `<div class="meal"><div class="slot">${m.slot} ${splitOf(plan) ? (()=>{const tk=T.kcal*splitOf(plan)[mi], d=m.m.kcal/tk-1; return `<span class="sub" style="display:inline;text-transform:none;letter-spacing:0;font-weight:600">· target ~${Math.round(tk)} · actual ${Math.round(m.m.kcal)} kcal ${Math.abs(d)<=0.1?'<span class="ok">✓</span>':`<span class="mid">(${d>0?'+':''}${Math.round(d*100)}%)</span>`}</span>`;})() : ''}</div>
+    return `<div class="meal">${plateEl(r)}<div class="meal-copy"><div class="slot">${m.slot} ${splitOf(plan) ? (()=>{const tk=T.kcal*splitOf(plan)[mi], d=m.m.kcal/tk-1; return `<span class="sub" style="display:inline;text-transform:none;letter-spacing:0;font-weight:600">· target ~${Math.round(tk)} · actual ${Math.round(m.m.kcal)} kcal ${Math.abs(d)<=0.1?'<span class="ok">✓</span>':`<span class="mid">(${d>0?'+':''}${Math.round(d*100)}%)</span>`}</span>`;})() : ''}</div>
     <div class="ltitle">${esc(r.name)}</div>${macroChips(m.m)}<div class="sub">${esc(mains)} · ${W(g)} portion</div>
-    <details class="more"><summary>Show amounts</summary><ul class="amts">${m.ing.map(i => `<li><span>${esc(ING[i.id].name.split(',')[0])}</span><span>${W(i.g)}</span></li>`).join('')}</ul></details></div>`; }).join('')}
+    <details class="more"><summary>Show amounts</summary><ul class="amts">${m.ing.map(i => `<li><span>${esc(ING[i.id].name.split(',')[0])}</span><span>${W(i.g)}</span></li>`).join('')}</ul></details></div></div>`; }).join('')}
     <div class="daytot"><div><b>${Math.round(d.tot.kcal)}</b>kcal ${pct(plan.acc[di].kcal)}</div><div><b>${Math.round(d.tot.p)}g</b>protein ${pct(plan.acc[di].p)}</div><div><b>${Math.round(d.tot.c)}g</b>carbs ${pct(plan.acc[di].c)}</div><div><b>${Math.round(d.tot.f)}g</b>fat ${pct(plan.acc[di].f)}</div></div></div>`).join('');
-  return `<h1 class="screen">Week plan</h1>
-   <div class="card"><div class="sum"><div><span class="sub">Daily target</span><b>${T.kcal} kcal</b></div><div><span class="sub">Weekly cost</span><b class="${over?'bad':''}">${money(plan.total)}</b><span class="sub">${over ? 'over ' + money(plan.total-plan.budget) : 'of ' + money(plan.budget) + ' ✓'}</span></div></div>
-   ${macroChips({kcal:T.kcal,p:T.p,c:T.c,f:T.f})}
-   <details class="more" open><summary>This week's recipes (${used.length})</summary>${rows}</details>
-   <div class="btns"><button class="btn sec" data-act="regen">🔄 Regenerate week</button><button class="btn sec" data-act="undo" ${(P.history||[]).length?'':'disabled'}>↩️ Previous plan${(P.history||[]).length?` (${P.history.length})`:''}</button></div><div class="btns" style="margin-top:10px"><button class="btn" data-act="saveplan">💾 Save plan</button></div>
+  return `<h1 class="screen">This week</h1>
+   <div class="card hero-card"><div class="sum"><div><span class="sub">Daily target</span><b>${T.kcal} kcal</b></div><div><span class="sub">Weekly cost</span><b class="${over?'bad':''}">${money(plan.total)}</b><span class="sub">${over ? 'over ' + money(plan.total-plan.budget) : 'of ' + money(plan.budget) + ' ✓'}</span></div></div>
+   ${macroChips({kcal:T.kcal,p:T.p,c:T.c,f:T.f})}</div>
+   ${days}
+   <div class="card"><details class="more"><summary>This week's recipes (${used.length})</summary>${rows}</details>
+   <div class="btns"><button class="btn sec" data-act="regen">Regenerate week</button><button class="btn sec" data-act="undo" ${(P.history||[]).length?'':'disabled'}>Previous plan${(P.history||[]).length?` (${P.history.length})`:''}</button></div><div class="btns" style="margin-top:10px"><button class="btn" data-act="saveplan">Save plan</button></div>
    <p class="sub">Portion amounts are raw/dry weights${plan.serv>1?`, per person (×${plan.serv} people)`:''}.</p></div>
-   ${days}${renderSaved()}`;
+   ${renderSaved()}`;
 }
 function renderSaved(){
   return `<div class="card"><h2>Saved plans (${esc(P.name)})</h2>${P.plans.length ? P.plans.map(s => `<div class="prow"><span class="n">${esc(s.name)}<br><small class="muted">${money(s.plan.total)} · ${new Date(s.savedAt).toLocaleDateString()}</small></span>
@@ -267,9 +282,8 @@ function checkBtns(id, ck, small){
 function itemRow(l, ck){
   const o = l.buy && l.buy.o, aisle = o && o.aisle ? `${esc(o.aisle)} · ` : '';
   const head = o ? buyHeadline(l) : (l.missing ? (isCustomIng(l.id) ? 'Price unknown' : 'Not stocked at your stores') : 'Use from pantry');
-  return `<div class="item ${ck[l.id]||''}"><div class="top2"><span class="buy">${esc(head)}</span><span class="lt">${o ? money(l.cost) : '—'}</span></div>
-   <div class="nm">${esc(ING[l.id].name)}</div>
-   ${o ? `<div class="sub">${aisle}${esc(pkgDesc(o))}</div>` : ''}
+  return `<div class="item ${ck[l.id]||''}"><div class="item-main"><div class="nm">${esc(ING[l.id].name)}</div><div class="buy">${esc(head)}</div>
+   ${o ? `<div class="sub">${aisle}${esc(pkgDesc(o))}</div>` : ''}</div><div class="lt">${o ? money(l.cost) : '—'}</div>
    <details class="more"><summary>Details</summary><div class="sub">${o ? `${l.buy.n} × ${money(o.price)}${o.package_noun==='lb'?'/lb':''} · ${o.live?'live price':'<span class="est">estimated</span>'}<br>` : ''}Need ${W(l.need)}${l.fromPantry ? `<br>${W(l.fromPantry)} from pantry` : ''}${l.left > 5 ? `<br>Leftover ${W(l.left)}` : ''}</div></details>
    ${isCustomIng(l.id) ? `<button class="btn sm sec" data-act="setprice" data-id="${l.id}" style="margin-top:8px">${o ? 'Edit my price' : 'Add my price'}</button>` : ''}
    ${checkBtns(l.id, ck)}</div>`;
@@ -294,13 +308,14 @@ function renderShop(plan){
       ${body || '<p class="muted">All items checked ✓</p>'}</div>`;
   }).join('');
   const left = plan.lines.filter(l => l.left > 5 && l.buy);
-  return `<h1 class="screen">Shopping list</h1><div class="sticky-sum"><div><small class="muted">Left to buy</small><br><b>${money(M.toBuy)}</b></div><div style="text-align:right"><small class="muted">Remaining ${money(M.remaining)} of total ${money(plan.total)}</small><br><small class="muted">Budget ${money(plan.budget)} ${plan.total>plan.budget?'<b class="bad">over by '+money(plan.total-plan.budget)+'</b>':'<b class="ok">✓ under</b>'}</small></div></div>
-   <div class="card"><div class="sum"><div><small class="muted">Total</small><b>${money(plan.total)}</b></div><div><small class="muted">Already have (excluded)</small><b>${money(M.have)}</b></div><div><small class="muted">In cart</small><b>${money(M.cart)}</b></div><div><small class="muted">Remaining cost</small><b>${money(M.remaining)}</b></div></div>
+  const leftN = plan.lines.filter(l => M.ck[l.id] !== 'have' && M.ck[l.id] !== 'cart').length;
+  return `<h1 class="screen">Grocery</h1><div class="sticky-sum"><div class="price-hero"><span class="kicker">Left to buy</span><b class="hero-num">${money(M.toBuy)}</b></div><div class="price-side"><span class="kicker">Week total</span><b class="hero-num">${money(plan.total)}</b><span class="price-sub">In cart ${money(M.cart)}</span></div><span class="price-sub price-line">${leftN} item${leftN===1?'':'s'} still to get · ${plan.total>plan.budget?'<b class="bad">over by '+money(plan.total-plan.budget)+'</b>':'<b class="ok">under '+money(plan.budget)+'</b>'}</span></div>
+   <div class="card"><div class="sum"><div><small class="muted">Total</small><b>${money(plan.total)}</b></div><div><small class="muted">Already have</small><b>${money(M.have)}</b></div><div><small class="muted">In cart</small><b>${money(M.cart)}</b></div><div><small class="muted">Remaining</small><b>${money(M.remaining)}</b></div></div>
    <div class="bar"><i style="width:${Math.min(100, plan.total/plan.budget*100)}%;background:${plan.total>plan.budget?'var(--r)':'var(--g)'}"></i></div>
-   <div class="btns" style="margin-top:10px"><button class="btn sm ${hide?'':'sec'}" data-act="hidechecked">${hide?'Show':'Hide'} checked</button>
+   <div class="btns shop-tools"><button class="btn sm ${hide?'':'sec'}" data-act="hidechecked">${hide?'Show':'Hide'} checked</button>
    <div class="toggle"><button class="btn sm ${alpha?'sec':''}" data-act="group" data-v="section">By section</button><button class="btn sm ${alpha?'':'sec'}" data-act="group" data-v="alpha">A–Z</button></div>
    <button class="btn sm warn" data-act="resetlist">Reset list</button></div>
-   <p class="muted">Cheapest store per item among your stores, buying whole packages. Aisle numbers show only when a live store API provides them. Otherwise items are grouped by section in a typical walk order.</p></div>
+   <details class="more"><summary>How this list is priced</summary><p class="muted">Cheapest store per item among your stores, buying whole packages. Aisle numbers show only when a live store API provides them. Otherwise items are grouped by section in a typical walk order.</p></details></div>
    ${storeCards}
    <div class="card"><h2>Leftovers after this week</h2>${left.length ? `<table class="tbl">${left.map(l => `<tr><td>${esc(ING[l.id].name)}</td><td>${W(l.left)}</td><td class="muted">${ING[l.id].shelf>=14||ING[l.id].freeze?'carries forward':'use soon'}</td></tr>`).join('')}</table>` : '<p class="muted">None</p>'}</div>`;
 }

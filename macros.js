@@ -73,11 +73,11 @@ function renderWeights(){
     // 7-entry moving average as the trend
     const tr = ys.map((_, i) => { const s = ys.slice(Math.max(0, i-6), i+1); return s.reduce((a,b)=>a+b,0)/s.length; });
     chart = `<svg viewBox="0 0 ${W0} ${H}" width="100%" role="img" aria-label="Weight trend">
-      <line x1="${pad}" x2="${W0-8}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#f08a24" stroke-dasharray="4 4"/><text x="${W0-8}" y="${Y(goal)-4}" font-size="10" text-anchor="end" fill="#8a4b0c">goal ${n1(goal)}</text>
-      <polyline fill="none" stroke="#2e9e66" stroke-width="2.5" points="${tr.map((y,i)=>X(xs[i])+','+Y(y)).join(' ')}"/>
-      ${ys.map((y,i)=>`<circle cx="${X(xs[i])}" cy="${Y(y)}" r="3.5" fill="#1f7a4d"/>`).join('')}
-      <text x="2" y="${Y(mx-1)+4}" font-size="10" fill="#66756c">${n1(mx-1)}</text><text x="2" y="${Y(mn+1)+4}" font-size="10" fill="#66756c">${n1(mn+1)}</text>
-      <text x="${pad}" y="${H-4}" font-size="10" fill="#66756c">${ws[0].date.slice(5)}</text><text x="${W0-8}" y="${H-4}" font-size="10" text-anchor="end" fill="#66756c">${ws[ws.length-1].date.slice(5)}</text></svg>`;
+      <line x1="${pad}" x2="${W0-8}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#c66b3d" stroke-dasharray="4 4"/><text x="${W0-8}" y="${Y(goal)-4}" font-size="10" text-anchor="end" fill="#c66b3d">goal ${n1(goal)}</text>
+      <polyline fill="none" stroke="#111111" stroke-width="2.5" points="${tr.map((y,i)=>X(xs[i])+','+Y(y)).join(' ')}"/>
+      ${ys.map((y,i)=>`<circle cx="${X(xs[i])}" cy="${Y(y)}" r="3.5" fill="#111111"/>`).join('')}
+      <text x="2" y="${Y(mx-1)+4}" font-size="10" fill="#8a837c">${n1(mx-1)}</text><text x="2" y="${Y(mn+1)+4}" font-size="10" fill="#8a837c">${n1(mn+1)}</text>
+      <text x="${pad}" y="${H-4}" font-size="10" fill="#8a837c">${ws[0].date.slice(5)}</text><text x="${W0-8}" y="${H-4}" font-size="10" text-anchor="end" fill="#8a837c">${ws[ws.length-1].date.slice(5)}</text></svg>`;
   }
   return `<div class="card"><h2>⚖️ Weight log</h2>
    <div style="display:flex;gap:8px"><input id="wdate" type="date" value="${todayStr()}" style="flex:1.2"><input id="wval" type="number" inputmode="decimal" placeholder="${imp?'lb':'kg'}" style="flex:1"><button class="btn sm" data-act="wadd">Add</button></div>

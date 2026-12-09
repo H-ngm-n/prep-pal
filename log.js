@@ -24,7 +24,7 @@ function renderLog(){
    ${bar('Calories', tot.kcal, T.kcal, 'kcal')}${bar('Protein', tot.p, T.p, 'g')}${bar('Carbs', tot.c, T.c, 'g')}${bar('Fat', tot.f, T.f, 'g')}
    <div class="note">🔒 Your log stays on this device, in ${esc(P.name)}'s profile. Only barcode lookups go to Open Food Facts.</div></div>
    <div class="card"><h2>Add food</h2><button class="btn" data-act="logscan">📷 Scan barcode</button>
-   <label>Or type the barcode</label><div style="display:flex;gap:8px"><input id="barcode" inputmode="numeric" placeholder="e.g. 737628064502"><button class="btn sm" data-act="loglookup">Look up</button></div>
+   <label>Or type the barcode</label><div class="barcode-row"><input id="barcode" inputmode="numeric" placeholder="e.g. 737628064502"><button class="btn sm" data-act="loglookup">Look up</button></div>
    <div class="btns" style="margin-top:10px"><button class="btn sec" data-act="logcustom">✍️ Custom food</button><button class="btn sec" data-act="rpick">📖 My recipes</button>${curPlan() ? `<button class="btn sec" data-act="logplanned">📅 Log planned meals</button>` : ''}</div>
    ${recent.length ? `<h3>Recent</h3><div class="chips">${recent.map(f => `<button class="chip" data-act="logrecent" data-id="${esc(f.key)}">${esc(f.name)}</button>`).join('')}</div>` : ''}</div>
    <div class="card"><h2>${LOG_DATE === todayStr() ? 'Today' : LOG_DATE}</h2>${meals}</div>`;
