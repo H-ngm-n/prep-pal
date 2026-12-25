@@ -1,6 +1,6 @@
 {
  "region": "Plymouth, MI 48170",
- "note": "Mixed. Refreshed 2026-12-18 from public pages only (no logins). last_updated shows the day each row was last checked. Re-verified this week: Aldi 43 rows on aldi.us product pages for ALDI Westland (48186) in In-Store mode (the default Delivery mode shows ~10% higher prices, e.g. eggs $1.85 vs $1.66 in-store, and was NOT used); Trader Joe's 15 rows on traderjoes.com product pages for Northville (salsa $3.49, penne $1.29 changed; rest unchanged); Meijer chicken thighs $3.19/lb re-confirmed in the Dec 16-24 ad. Price changes: Aldi chicken breast back to $1.99/lb (Dec 9-15 $1.59 sale ended; aldi.us in-store page and Flipp 48170 ad Dec 16-22; pack price = $1.99 x the existing ~4.2 lb pack estimate); Aldi chicken thighs now $2.99/lb (in-store page, up from $2.29 ad price); Aldi cottage cheese $2.95, 1% milk $1.93, sliced mushrooms $1.79, carrots $1.95; Aldi chickpeas $0.85 (the $0.16 was a stale misread; in-store page shows the item out of stock but its price data says $0.85); Meijer Jennie-O 93% ground turkey $5.59 (Livonia product page; the $3.99 sale ended Dec 15); Meijer Angus 85/15 ground beef 1 lb $8.29 (Livonia page); Meijer chicken breast family pack $2.49/lb (Dec 16-24 ad, pack = $2.49 x ~4.94 lb); Meijer russet potatoes 5 lb $1.49 and bulk sweet potatoes $0.89/lb (Dec 16-24 ad via Flipp/retailshout); Kroger pasta 10/$10 ($1.00 each), Kroger pasta sauce 24 oz 3/$5 ($1.67 each), Kroger yellow onions 3 lb $2.99 unchanged (Michigan ad Dec 16-29 via Flipp 48170 and the Michigan ad PDF). NOT adopted: aldi.us Delivery-mode prices (~10% above in-store); aldiweekly's 'Fresh Mega Pack Chicken Breasts $1.59/lb' (national ad listing; Detroit sources and the aldi.us family pack page show $1.99/lb); Aldi russet potatoes $3.49 per 10 lb bag and sweet potatoes $1.95 per 3 lb bag (rows are 5 lb / loose per lb); Aldi salmon side $8.69/lb (row is a Nov 6 ad price for fillets, product match unclear); Meijer prices shown by WebFetch for the Alpine store in Grand Rapids (not Detroit-area; e.g. bananas $0.28 vs $0.25 at Livonia); weeklyadhunters' Meijer russets $1.99 (Flipp and retailshout show $1.49); Meijer yellow onions 3 lb bag $1 (row is bulk sweet onions per lb); Kroger 80% lean ground beef $5.99/lb (row is 85% lean); Kroger eggs $1.39 listed by weeklyadhunters (size not given, not in the Michigan ad); Kroger chicken breast $1.99/lb listed by weeklyadhunters (not in the Michigan ad); TJ fresh Atlantic salmon $11.99/lb (row is frozen fillets). meijer.com returned Access Denied after the first few pages even with the saved Livonia store profile, so most Meijer product rows keep prior dates; kroger.com product pages loaded without prices and search failed, so other Kroger rows keep prior dates and remain estimated where they were.",
+ "note": "Mixed. Refreshed 2026-12-25 from public pages only (no logins). last_updated shows the day each row was last checked. Re-verified this week: Aldi 43 rows on aldi.us product pages for ALDI Westland (48186) in In-Store mode (header showed 'In-Store'; the default Delivery mode shows ~10% higher prices and was NOT used); Trader Joe's 15 rows on traderjoes.com product pages for Northville (all unchanged); Meijer large eggs dozen $1.99 on the meijer.com product page (Pickup at Northville); Kroger pasta 10/$10 ($1.00 each), Kroger pasta sauce 24 oz 3/$5 ($1.67 each) and Kroger yellow onions 3 lb $2.99 unchanged in the Michigan weekly ad Dec 16-29 (Flipp 48170 and the Michigan ad PDF, identical to last week's PDF). Price changes: Aldi Friendly Farms 1% milk 1/2 gal $1.93 -> $2.02; Aldi Gala apples 3 lb $2.39 -> $2.49; Meijer cage-free large eggs dozen $1.89 -> $1.99. Aldi chicken breast still $1.99/lb and chicken thighs still $2.99/lb (in-store pages); Aldi eggs still $1.66 (in-store). Aldi chicken breast page shows 'About 5.0 lb / package' and $9.95/pkg est.; the row keeps its existing ~4.2 lb pack estimate ($8.36 = $1.99 x 4.2 lb), as last week. Aldi shredded mozzarella 32 oz and Aldi chickpeas showed 'Out of stock' with a placeholder 'Current price: $0.16 each (estimated)'; the page price data (JSON-LD) says $6.29 and $0.85, unchanged, so those prices were kept. NOT adopted: aldi.us Delivery-mode prices; Aldi sweet potatoes $1.95 per 3 lb bag (row is loose per lb); Aldi Dakota's Pride green lentils (row is brown lentils 1 lb; size shown inconsistently); Meijer ad items from the Dec 26 - Jan 5 weekly ad (starts tomorrow, not yet in effect on Dec 25; the Dec 16-24 ad ended Dec 24), e.g. Meijer bulk Gala apples $1.49/lb, Meijer almonds $6.99, Meijer baby spinach $2.19; Kroger 80% lean ground beef $5.99/lb (row is 85% lean); kroger.com egg product page defaulted to the 18 ct size ($2.83) at the 5 Merriman (Livonia) store, not the dozen; TJ organic chicken breasts/thighs, organic 85/15 ground beef, brown eggs, russet potatoes $0.99 each, jumbo yellow onions $1.19 each and tri-color bell peppers (different product or package than the rows); TJ fresh Atlantic salmon $11.99/lb (row is frozen fillets). meijer.com returned Access Denied after the first product page (eggs), so other Meijer rows keep prior dates; kroger.com search failed to display items and no live Kroger API exists, so other Kroger rows keep prior dates and remain estimated where they were.",
  "prices": [
   {
    "item_id": "chicken_breast",
@@ -15,7 +15,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/19554637-fresh-family-pack-chicken-breasts-per-lb"
   },
@@ -83,7 +83,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/30538621-fresh-family-pack-boneless-skinless-chicken-thighs-1-each"
   },
@@ -151,7 +151,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/17499020-fit-active-93-lean-fresh-ground-turkey-19-2-oz"
   },
@@ -219,7 +219,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/19507513-85-lean-ground-beef-chub-16-oz"
   },
@@ -287,7 +287,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/115250-northern-catch-chunk-tuna-in-water-5-oz"
   },
@@ -423,7 +423,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/20383668-fremont-fish-market-tilapia-fillets-value-pack-32-oz"
   },
@@ -474,7 +474,7 @@
    "count_per_package": 12,
    "count_noun": "egg",
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/25928369-goldhen-grade-a-cage-free-large-white-eggs-12-ct"
   },
@@ -501,14 +501,14 @@
    "product": "Meijer Large white eggs",
    "package_size": "12 ct",
    "package_grams": 600,
-   "price": 1.89,
-   "unit_price": 0.158,
+   "price": 1.99,
+   "unit_price": 0.166,
    "unit": "per ct",
    "package_noun": "dozen",
    "count_per_package": 12,
    "count_noun": "egg",
    "aisle": null,
-   "last_updated": "2026-10-23",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.meijer.com/shopping/product/meijer-cage-free-grade-a-large-eggs-dozen/71373381494"
   },
@@ -542,7 +542,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/21298195-goldhen-cage-free-liquid-egg-whites-32-oz"
   },
@@ -593,7 +593,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/20249671-friendly-farms-nonfat-plain-greek-yogurt-32-oz"
   },
@@ -644,7 +644,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/greek-nonfat-yogurt-plain-086450"
   },
@@ -661,7 +661,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/18647611-friendly-farms-low-fat-cottage-cheese-24-oz"
   },
@@ -729,7 +729,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/19335029-happy-farms-shredded-mild-cheddar-cheese-16-oz"
   },
@@ -797,7 +797,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/19274374-happy-farms-shredded-low-moisture-part-skim-mozzarella-cheese-32-oz"
   },
@@ -848,7 +848,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/shredded-mozzarella-cheese-081085"
   },
@@ -858,14 +858,14 @@
    "product": "Aldi 1% lowfat milk",
    "package_size": "1/2 gal",
    "package_grams": 1950,
-   "price": 1.93,
-   "unit_price": 0.03,
+   "price": 2.02,
+   "unit_price": 0.032,
    "unit": "per fl oz",
    "package_noun": "carton",
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/20989941-friendly-farms-1-milk-0-5-gal"
   },
@@ -933,7 +933,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/133421074-elevation-protein-powder-vanilla-2-lb"
   },
@@ -984,7 +984,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/128146090-aldi-black-beans-15-oz"
   },
@@ -1035,7 +1035,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/black-beans-009636"
   },
@@ -1052,7 +1052,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/128145981-aldi-garbanzo-beans-155-oz"
   },
@@ -1103,7 +1103,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/organic-garbanzo-beans-050261"
   },
@@ -1171,7 +1171,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/whole-green-lentils-050765"
   },
@@ -1188,7 +1188,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/20968019-earthly-grains-long-grain-white-rice-3-lb"
   },
@@ -1256,7 +1256,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/18648329-simply-nature-organic-quinoa-16-oz"
   },
@@ -1307,7 +1307,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/organic-white-quinoa-059941"
   },
@@ -1324,7 +1324,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/18647728-millville-hearty-100-whole-grain-old-fashioned-rolled-oats-42-oz"
   },
@@ -1392,7 +1392,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/29053943-reggano-penne-rigate-16-oz"
   },
@@ -1409,7 +1409,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://flipp.com/en-us/item/1058996128"
   },
@@ -1443,7 +1443,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/italian---penne-rigate-009299"
   },
@@ -1460,7 +1460,7 @@
    "count_per_package": 8,
    "count_noun": "tortilla",
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/19648124-pueblo-lindo-burrito-flour-tortillas-8-ct"
   },
@@ -1528,7 +1528,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/20114923-l-oven-fresh-100-whole-wheat-bread-20-oz"
   },
@@ -1596,7 +1596,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/16354928-cal-ore-produce-best-available-russet-potatoes-5lb-bag-5-lb"
   },
@@ -1732,7 +1732,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/26548777-season-s-choice-steamable-frozen-broccoli-florets-12-oz"
   },
@@ -1800,7 +1800,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/19793641-season-s-choice-steamed-mixed-vegetables-12-oz"
   },
@@ -1868,7 +1868,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/19914212-season-s-choice-steamed-cut-green-beans-12-oz"
   },
@@ -1936,7 +1936,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/21001771-season-s-choice-berry-medley-32-oz"
   },
@@ -2004,7 +2004,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/20041343-little-salad-bar-spinach-8-oz"
   },
@@ -2055,7 +2055,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/organic-baby-spinach-032603"
   },
@@ -2072,7 +2072,7 @@
    "count_per_package": 3,
    "count_noun": "pepper",
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/64392816-mixed-bell-peppers"
   },
@@ -2140,7 +2140,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/16507392-yellow-onion-bag-3-lbs"
   },
@@ -2157,7 +2157,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://flipp.com/en-us/item/1058996173"
   },
@@ -2208,7 +2208,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/17837662-carrot-2-lbs"
   },
@@ -2276,7 +2276,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/16355017-monterey-white-mushrooms-sliced-8-oz"
   },
@@ -2344,7 +2344,7 @@
    "count_per_package": 3,
    "count_noun": "head",
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/17819978-garlic-3-ct"
   },
@@ -2412,7 +2412,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/25720157-bananas-per-lb"
   },
@@ -2463,7 +2463,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/bananas-048053"
   },
@@ -2473,14 +2473,14 @@
    "product": "Aldi Gala apples",
    "package_size": "3 lb",
    "package_grams": 1361,
-   "price": 2.39,
-   "unit_price": 0.796,
+   "price": 2.49,
+   "unit_price": 0.83,
    "unit": "per lb",
    "package_noun": "bag",
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/3253915-gala-apple-bag-3-lbs"
   },
@@ -2548,7 +2548,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/18648474-peanut-delight-peanut-butter-18-oz"
   },
@@ -2599,7 +2599,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/peanut-butter-creamy-salted-011999"
   },
@@ -2616,7 +2616,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/18647803-southern-grove-unsalted-almonds-14-oz"
   },
@@ -2667,7 +2667,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/raw-almonds-007995"
   },
@@ -2684,7 +2684,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/36517317-priano-extra-virgin-olive-oil-16-9-fl-oz"
   },
@@ -2735,7 +2735,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/extra-virgin-olive-oil-liter-001465"
   },
@@ -2752,7 +2752,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/19763196-casa-mamita-medium-salsa-24-oz"
   },
@@ -2803,7 +2803,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/organic-thick-chunky-salsa-062789"
   },
@@ -2820,7 +2820,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/18649702-reggano-marinara-pasta-sauce-24-oz"
   },
@@ -2837,7 +2837,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://flipp.com/en-us/item/1058996121"
   },
@@ -2871,7 +2871,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/tomato-basil-marinara-sauce-045029"
   },
@@ -2888,7 +2888,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/18648732-happy-harvest-crushed-tomatoes-28-oz"
   },
@@ -2956,7 +2956,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/18649296-fusia-asian-inspirations-traditionally-brewed-all-purpose-soy-sauce-15-fl-oz"
   },
@@ -3024,7 +3024,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.aldi.us/store/aldi/products/20197919-berryhill-100-natural-clover-honey-24-oz"
   },
@@ -3075,7 +3075,7 @@
    "count_per_package": null,
    "count_noun": null,
    "aisle": null,
-   "last_updated": "2026-12-18",
+   "last_updated": "2026-12-25",
    "estimated": false,
    "source_url": "https://www.traderjoes.com/home/products/pdp/multi-floral-clover-honey-030296"
   }
